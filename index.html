@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hari Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header Section - Absolute Very Top */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            background: #000;
+            border-bottom: 1px solid #333;
+            flex-shrink: 0;
+            height: 40px;
+            width: 100%;
+        }
+
+        .menu-btn {
+            background: none;
+            border: none;
+            color: #f1a33c;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-btn:active {
+            background: #333;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            color: #f1a33c;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 5px;
+            transition: background 0.2s;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .star-btn:active {
+            background: #333;
+        }
+
+        .app-title {
+            color: #f1a33c;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Empty Space - Pushes display to middle */
+        .empty-space-top {
+            flex: 1;
+            background: #000;
+        }
+
+        /* Display Section - Middle */
+        .display-section {
+            flex: 0;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            min-height: 120px;
+        }
+
+        .display {
+            text-align: right;
+        }
+
+        #result {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 64px;
+            text-align: right;
+            width: 100%;
+            outline: none;
+            font-weight: 300;
+        }
+
+        /* Empty Space - Pushes buttons to bottom */
+        .empty-space-bottom {
+            flex: 1;
+            background: #000;
+        }
+
+        /* Buttons Section - Absolute Lowest with Smaller Numbers */
+        .buttons-section {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            gap: 8px;
+            background: #000;
+        }
+
+        .button-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 400;
+            height: 60px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        .light-gray {
+            background: #a5a5a5;
+            color: black;
+        }
+
+        .light-gray:active {
+            background: #d4d4d4;
+        }
+
+        .dark-gray {
+            background: #333;
+            color: white;
+        }
+
+        .dark-gray:active {
+            background: #555;
+        }
+
+        .orange {
+            background: #f1a33c;
+            color: white;
+        }
+
+        .orange:active {
+            background: #f1b33c;
+        }
+
+        .backspace {
+            background: #a5a5a5;
+            color: black;
+        }
+
+        .backspace:active {
+            background: #d4d4d4;
+        }
+
+        /* Chat History Sidebar */
+        .chat-sidebar {
+            position: absolute;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100%;
+            background: #111;
+            border-right: 1px solid #333;
+            transition: left 0.3s ease;
+            z-index: 100;
+            overflow-y: auto;
+        }
+
+        .chat-sidebar.active {
+            left: 0;
+        }
+
+        .chat-header {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+        }
+
+        .chat-header h3 {
+            color: #f1a33c;
+            margin: 0;
+            font-size: 16px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #f1a33c;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Search Bar */
+        .search-container {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #888;
+        }
+
+        .search-input:focus {
+            border-color: #f1a33c;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 14px;
+        }
+
+        .search-backspace {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            display: none;
+        }
+
+        .search-backspace.visible {
+            display: block;
+        }
+
+        .search-backspace:active {
+            background: #333;
+        }
+
+        .chat-list {
+            padding: 10px;
+        }
+
+        .chat-item {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+            color: white;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+        }
+
+        .chat-item:active {
+            background: #333;
+        }
+
+        .chat-item.pinned {
+            border-left: 3px solid #f1a33c;
+            background: #1a1a1a;
+        }
+
+        .chat-name {
+            font-size: 16px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .chat-info {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .chat-calculations {
+            font-size: 11px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .current-chat-indicator {
+            color: #f1a33c;
+            font-size: 10px;
+            margin-left: 5px;
+        }
+
+        /* Calculation History in Chat */
+        .calculation-history {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+
+        .calculation-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .calculation-expression {
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .calculation-result {
+            font-size: 14px;
+            color: #f1a33c;
+            font-weight: 500;
+        }
+
+        /* Overlay */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            z-index: 50;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: fixed;
+            background: #222;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 5px 0;
+            display: none;
+            z-index: 200;
+            min-width: 140px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .context-item {
+            padding: 12px 15px;
+            color: white;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+
+        .context-item:active {
+            background: #333;
+        }
+
+        .context-item:first-child {
+            border-radius: 8px 8px 0 0;
+        }
+
+        .context-item:last-child {
+            border-radius: 0 0 8px 8px;
+        }
+
+        /* Empty State */
+        .empty-chat {
+            text-align: center;
+            color: #888;
+            padding: 40px 20px;
+            font-size: 14px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-height: 700px) {
+            #result {
+                font-size: 56px;
+            }
+            
+            .btn {
+                height: 55px;
+                font-size: 22px;
+            }
+            
+            .empty-space-top, .empty-space-bottom {
+                flex: 0.5;
+            }
+        }
+
+        @media (max-height: 600px) {
+            #result {
+                font-size: 48px;
+            }
+            
+            .btn {
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .buttons-section {
+                padding: 8px;
+                gap: 6px;
+            }
+            
+            .header {
+                height: 35px;
+                padding: 6px 15px;
+            }
+            
+            .menu-btn, .star-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 14px;
+            }
+            
+            .app-title {
+                font-size: 13px;
+            }
+            
+            .empty-space-top, .empty-space-bottom {
+                flex: 0.3;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .calculator {
+                max-width: 100%;
+            }
+        }
+
+        /* Ripple effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+        
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+        
+        .btn {
+            position: relative;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <!-- Header - Absolute Very Top -->
+        <div class="header">
+            <button class="menu-btn" onclick="toggleChatSidebar()">☰</button>
+            <div class="app-title">Hari Calculator</div>
+            <button class="star-btn" onclick="startNewChat()">⭐</button>
+        </div>
+
+        <!-- Empty Space - Pushes display to middle -->
+        <div class="empty-space-top"></div>
+
+        <!-- Display Section - Middle -->
+        <div class="display-section">
+            <div class="display">
+                <input type="text" id="result" readonly value="0">
+            </div>
+        </div>
+
+        <!-- Empty Space - Pushes buttons to bottom -->
+        <div class="empty-space-bottom"></div>
+
+        <!-- Buttons Section - Absolute Lowest with Smaller Numbers -->
+        <div class="buttons-section">
+            <!-- Row 1 -->
+            <div class="button-row">
+                <button class="btn light-gray" onclick="clearDisplay()">AC</button>
+                <button class="btn light-gray" onclick="toggleSign()">+/-</button>
+                <button class="btn light-gray" onclick="calculatePercentage()">%</button>
+                <button class="btn orange" onclick="appendOperator('/')">÷</button>
+            </div>
+            
+            <!-- Row 2 -->
+            <div class="button-row">
+                <button class="btn dark-gray" onclick="appendNumber('7')">7</button>
+                <button class="btn dark-gray" onclick="appendNumber('8')">8</button>
+                <button class="btn dark-gray" onclick="appendNumber('9')">9</button>
+                <button class="btn orange" onclick="appendOperator('*')">×</button>
+            </div>
+            
+            <!-- Row 3 -->
+            <div class="button-row">
+                <button class="btn dark-gray" onclick="appendNumber('4')">4</button>
+                <button class="btn dark-gray" onclick="appendNumber('5')">5</button>
+                <button class="btn dark-gray" onclick="appendNumber('6')">6</button>
+                <button class="btn orange" onclick="appendOperator('-')">-</button>
+            </div>
+            
+            <!-- Row 4 -->
+            <div class="button-row">
+                <button class="btn dark-gray" onclick="appendNumber('1')">1</button>
+                <button class="btn dark-gray" onclick="appendNumber('2')">2</button>
+                <button class="btn dark-gray" onclick="appendNumber('3')">3</button>
+                <button class="btn orange" onclick="appendOperator('+')">+</button>
+            </div>
+            
+            <!-- Row 5 -->
+            <div class="button-row">
+                <button class="btn backspace" onclick="smartBackspace()">⌫</button>
+                <button class="btn dark-gray" onclick="appendNumber('0')">0</button>
+                <button class="btn dark-gray" onclick="appendDecimal()">.</button>
+                <button class="btn orange" onclick="calculate()">=</button>
+            </div>
+        </div>
+
+        <!-- Chat History Sidebar -->
+        <div class="chat-sidebar" id="chatSidebar">
+            <div class="chat-header">
+                <h3>Chat History</h3>
+                <button class="close-btn" onclick="toggleChatSidebar()">✕</button>
+            </div>
+            
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-icon">🔍</div>
+                <input type="text" class="search-input" id="searchInput" placeholder="Search calculations..." oninput="handleSearchInput()">
+                <button class="search-backspace" id="searchBackspace" onclick="clearSearch()">⌫</button>
+            </div>
+            
+            <div class="chat-list" id="chatList">
+                <!-- Chat items will be added here dynamically -->
+            </div>
+        </div>
+
+        <!-- Overlay -->
+        <div class="overlay" id="overlay" onclick="toggleChatSidebar()"></div>
+
+        <!-- Context Menu -->
+        <div class="context-menu" id="contextMenu">
+            <button class="context-item" id="pinBtn">📌 Pin Chat</button>
+            <button class="context-item" id="renameBtn">✏️ Rename Chat</button>
+            <button class="context-item" id="deleteBtn">🗑️ Delete Chat</button>
+        </div>
+    </div>
+
+    <script>
+        // Calculator Variables
+        let display = document.getElementById('result');
+        let currentInput = '0';
+        let shouldResetDisplay = false;
+
+        // Chat Variables
+        let chats = [];
+        let currentChatId = null;
+        let contextMenuChatId = null;
+        let isContextMenuOpen = false;
+        let searchQuery = '';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadChats();
+            updateDisplay();
+            
+            // Start with a default chat if none exists
+            if (chats.length === 0) {
+                startNewChat();
+            }
+
+            // Add event listeners to context menu buttons
+            setupContextMenuListeners();
+            
+            // Setup search input listener
+            setupSearchInput();
+        });
+
+        // Setup search input functionality
+        function setupSearchInput() {
+            const searchInput = document.getElementById('searchInput');
+            const searchBackspace = document.getElementById('searchBackspace');
+            
+            searchInput.addEventListener('input', function() {
+                handleSearchInput();
+            });
+            
+            // Show/hide backspace button based on input
+            searchInput.addEventListener('focus', function() {
+                if (this.value.length > 0) {
+                    searchBackspace.classList.add('visible');
+                }
+            });
+            
+            searchInput.addEventListener('blur', function() {
+                setTimeout(() => {
+                    searchBackspace.classList.remove('visible');
+                }, 200);
+            });
+
+            // Add keyboard event listener for normal backspace in search
+            searchInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Backspace') {
+                    // Let the browser handle normal backspace behavior (one character at a time)
+                    // We'll update the search in the input event
+                }
+            });
+        }
+
+        // Handle search input changes
+        function handleSearchInput() {
+            const searchInput = document.getElementById('searchInput');
+            const searchBackspace = document.getElementById('searchBackspace');
+            
+            searchQuery = searchInput.value.toLowerCase().trim();
+            
+            // Show/hide backspace button
+            if (searchQuery.length > 0) {
+                searchBackspace.classList.add('visible');
+            } else {
+                searchBackspace.classList.remove('visible');
+            }
+            
+            filterCalculations();
+        }
+
+        // Clear search input
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchBackspace = document.getElementById('searchBackspace');
+            
+            searchInput.value = '';
+            searchQuery = '';
+            searchBackspace.classList.remove('visible');
+            filterCalculations();
+            searchInput.focus();
+        }
+
+        // Setup context menu event listeners
+        function setupContextMenuListeners() {
+            document.getElementById('pinBtn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                handlePinChat();
+            });
+            
+            document.getElementById('renameBtn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                handleRenameChat();
+            });
+            
+            document.getElementById('deleteBtn').addEventListener('click', function(e) {
+                e.stopPropagation();
+                handleDeleteChat();
+            });
+        }
+
+        // Search functionality
+        function filterCalculations() {
+            renderChatList();
+        }
+
+        // Calculator Functions - UPDATED WITH BETTER VALIDATION
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        function appendNumber(number) {
+            if (currentInput === '0' || shouldResetDisplay) {
+                currentInput = number;
+                shouldResetDisplay = false;
+            } else {
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(operator) {
+            const displaySymbol = operator === '*' ? '×' : operator === '/' ? '÷' : operator;
+            
+            // If current input is empty or just '0', don't allow operator at start
+            if (currentInput === '0' && operator !== '-') {
+                return;
+            }
+            
+            // Get the last character
+            const lastChar = currentInput.slice(-1);
+            const operators = ['+', '-', '*', '/', '×', '÷'];
+            
+            // If last character is an operator, replace it with new operator
+            if (operators.includes(lastChar)) {
+                // Special case: if trying to add minus after another operator, allow it (for negative numbers)
+                if (operator === '-' && lastChar !== '-') {
+                    currentInput += operator;
+                } else {
+                    // Replace the last operator with new one
+                    currentInput = currentInput.slice(0, -1) + displaySymbol;
+                }
+            } else {
+                // Add the operator normally
+                currentInput += displaySymbol;
+            }
+            
+            shouldResetDisplay = false;
+            updateDisplay();
+        }
+
+        function appendDecimal() {
+            // Split by operators to get the current number
+            const parts = currentInput.split(/[\+\-\*\/×÷]/);
+            const currentNumber = parts[parts.length - 1];
+            
+            // Only allow decimal if current number doesn't already have one
+            if (!currentNumber.includes('.')) {
+                if (shouldResetDisplay) {
+                    currentInput = '0.';
+                    shouldResetDisplay = false;
+                } else if (currentInput === '0' || /[\+\-\*\/×÷]$/.test(currentInput)) {
+                    currentInput += '0.';
+                } else {
+                    currentInput += '.';
+                }
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function smartBackspace() {
+            if (currentInput === '0' || currentInput.length <= 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+                // If we're left with just a minus sign or empty, reset to 0
+                if (currentInput === '-' || currentInput === '') {
+                    currentInput = '0';
+                }
+            }
+            updateDisplay();
+        }
+
+        function toggleSign() {
+            if (currentInput !== '0') {
+                // Handle negative numbers at the beginning
+                if (currentInput.startsWith('-')) {
+                    currentInput = currentInput.substring(1);
+                } else {
+                    // Only add minus if it's not already there and we're not in the middle of an operation
+                    const parts = currentInput.split(/[\+\*\/×÷]/);
+                    const lastPart = parts[parts.length - 1];
+                    
+                    if (!lastPart.startsWith('-')) {
+                        if (parts.length === 1) {
+                            currentInput = '-' + currentInput;
+                        } else {
+                            parts[parts.length - 1] = '-' + lastPart;
+                            currentInput = parts.join(currentInput.includes('×') ? '×' : currentInput.includes('÷') ? '÷' : currentInput.match(/[\+\*\/]/)?.[0] || '+');
+                        }
+                    }
+                }
+                updateDisplay();
+            }
+        }
+
+        function calculatePercentage() {
+            try {
+                let expression = currentInput.replace(/×/g, '*').replace(/÷/g, '/');
+                
+                // Don't calculate if expression ends with operator
+                if (/[\+\-\*\/]$/.test(expression)) {
+                    return;
+                }
+                
+                const result = (eval(expression) / 100).toString();
+                
+                // Save percentage calculation to current chat
+                if (currentChatId) {
+                    saveToChat(currentChatId, expression + '%', result);
+                }
+                
+                currentInput = result;
+                updateDisplay();
+            } catch (error) {
+                showError();
+            }
+        }
+
+        function calculate() {
+            try {
+                let expression = currentInput.replace(/×/g, '*').replace(/÷/g, '/');
+                
+                // Prevent evaluation of expressions ending with operators or empty
+                if (/[\+\-\*\/]$/.test(expression) || expression === '') {
+                    showError();
+                    return;
+                }
+                
+                // Prevent evaluation of expressions with consecutive operators (except for negative numbers)
+                if (/([\+\*\/])\1|--\d/.test(expression)) {
+                    showError();
+                    return;
+                }
+                
+                const result = eval(expression).toString();
+                
+                // Save calculation to current chat
+                if (currentChatId) {
+                    saveToChat(currentChatId, expression, result);
+                }
+                
+                currentInput = result;
+                shouldResetDisplay = true;
+                updateDisplay();
+            } catch (error) {
+                showError();
+            }
+        }
+
+        function showError() {
+            currentInput = 'Error';
+            updateDisplay();
+            setTimeout(() => {
+                clearDisplay();
+            }, 1500);
+        }
+
+        // Chat Functions (remain the same as before)
+        function toggleChatSidebar() {
+            const sidebar = document.getElementById('chatSidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            // Clear search when closing sidebar
+            if (!sidebar.classList.contains('active')) {
+                document.getElementById('searchInput').value = '';
+                searchQuery = '';
+                document.getElementById('searchBackspace').classList.remove('visible');
+                closeContextMenu();
+            }
+        }
+
+        function startNewChat() {
+            const chatId = 'chat_' + Date.now();
+            const chatName = 'Chat ' + (chats.length + 1);
+            
+            const newChat = {
+                id: chatId,
+                name: chatName,
+                pinned: false,
+                calculations: [],
+                createdAt: new Date(),
+                lastActive: new Date()
+            };
+            
+            chats.unshift(newChat);
+            currentChatId = chatId;
+            saveChats();
+            renderChatList();
+            clearDisplay();
+        }
+
+        function loadChats() {
+            const saved = localStorage.getItem('calculatorChats');
+            if (saved) {
+                try {
+                    chats = JSON.parse(saved);
+                    // Convert date strings back to Date objects
+                    chats.forEach(chat => {
+                        chat.createdAt = new Date(chat.createdAt);
+                        chat.lastActive = new Date(chat.lastActive);
+                        if (chat.calculations) {
+                            chat.calculations.forEach(calc => {
+                                calc.timestamp = new Date(calc.timestamp);
+                            });
+                        }
+                    });
+                } catch (e) {
+                    console.error('Error loading chats:', e);
+                    chats = [];
+                }
+            }
+            
+            if (chats.length > 0) {
+                // Find the most recently active chat
+                const mostRecentChat = chats.reduce((latest, chat) => {
+                    return chat.lastActive > latest.lastActive ? chat : latest;
+                });
+                currentChatId = mostRecentChat.id;
+            }
+            
+            renderChatList();
+        }
+
+        function saveChats() {
+            try {
+                localStorage.setItem('calculatorChats', JSON.stringify(chats));
+            } catch (e) {
+                console.error('Error saving chats:', e);
+            }
+        }
+
+        function saveToChat(chatId, expression, result) {
+            const chat = chats.find(c => c.id === chatId);
+            if (chat) {
+                if (!chat.calculations) {
+                    chat.calculations = [];
+                }
+                
+                // Save both input expression and output result
+                const calculation = {
+                    expression: expression,
+                    result: result,
+                    timestamp: new Date()
+                };
+                
+                chat.calculations.unshift(calculation);
+                chat.lastActive = new Date();
+                
+                // Keep only last 100 calculations per chat
+                if (chat.calculations.length > 100) {
+                    chat.calculations = chat.calculations.slice(0, 100);
+                }
+                
+                saveChats();
+                renderChatList();
+            }
+        }
+
+        function renderChatList() {
+            const chatList = document.getElementById('chatList');
+            
+            if (chats.length === 0) {
+                chatList.innerHTML = `
+                    <div class="empty-chat">
+                        <p>No chats yet</p>
+                        <p style="font-size: 14px; margin-top: 10px;">Click the star to start a new chat</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Filter chats based on search query
+            let filteredChats = chats;
+            if (searchQuery) {
+                filteredChats = chats.filter(chat => 
+                    chat.calculations && chat.calculations.some(calc => 
+                        calc.expression.toLowerCase().includes(searchQuery) ||
+                        calc.result.toLowerCase().includes(searchQuery) ||
+                        chat.name.toLowerCase().includes(searchQuery)
+                    )
+                );
+            }
+            
+            // Sort chats: pinned first, then by last active date
+            const sortedChats = [...filteredChats].sort((a, b) => {
+                if (a.pinned && !b.pinned) return -1;
+                if (!a.pinned && b.pinned) return 1;
+                return new Date(b.lastActive) - new Date(a.lastActive);
+            });
+            
+            chatList.innerHTML = '';
+            
+            if (sortedChats.length === 0) {
+                chatList.innerHTML = `
+                    <div class="no-results">
+                        <p>No results found for "${searchQuery}"</p>
+                        <p style="font-size: 12px; margin-top: 10px;">Try different search terms</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            sortedChats.forEach(chat => {
+                const chatItem = document.createElement('div');
+                chatItem.className = `chat-item ${chat.pinned ? 'pinned' : ''}`;
+                chatItem.setAttribute('data-chat-id', chat.id);
+                
+                const isCurrentChat = chat.id === currentChatId;
+                const lastCalc = chat.calculations && chat.calculations.length > 0 ? chat.calculations[0] : null;
+                
+                // Filter calculations for this chat based on search
+                let filteredCalculations = chat.calculations || [];
+                if (searchQuery) {
+                    filteredCalculations = filteredCalculations.filter(calc => 
+                        calc.expression.toLowerCase().includes(searchQuery) ||
+                        calc.result.toLowerCase().includes(searchQuery)
+                    );
+                }
+                
+                chatItem.innerHTML = `
+                    <div class="chat-name">
+                        ${chat.name}
+                        ${isCurrentChat ? '<span class="current-chat-indicator">● Current</span>' : ''}
+                    </div>
+                    <div class="chat-info">
+                        ${lastCalc ? `Last: ${lastCalc.expression} = ${lastCalc.result}` : 'No calculations yet'}
+                    </div>
+                    <div class="chat-calculations">
+                        ${filteredCalculations.length} calculations • 
+                        ${new Date(chat.lastActive).toLocaleDateString()}
+                    </div>
+                    ${filteredCalculations.length > 0 ? `
+                        <div class="calculation-history">
+                            ${filteredCalculations.slice(0, 3).map(calc => `
+                                <div class="calculation-item">
+                                    <div class="calculation-expression">${calc.expression}</div>
+                                    <div class="calculation-result">= ${calc.result}</div>
+                                </div>
+                            `).join('')}
+                            ${filteredCalculations.length > 3 ? `<div style="text-align: center; color: #888; font-size: 12px; margin-top: 5px;">... and ${filteredCalculations.length - 3} more</div>` : ''}
+                        </div>
+                    ` : ''}
+                `;
+                
+                // FIXED: Click to switch to this chat - now properly working
+                chatItem.addEventListener('click', function(e) {
+                    // Don't switch if context menu is open or if click was on context menu
+                    if (!isContextMenuOpen && !e.target.closest('.context-menu')) {
+                        switchToChat(chat.id);
+                        // Close sidebar only if not searching
+                        if (!searchQuery) {
+                            toggleChatSidebar();
+                        }
+                    }
+                });
+                
+                // Long press for context menu
+                let pressTimer;
+                
+                const startPress = function(e) {
+                    pressTimer = setTimeout(() => {
+                        showContextMenu(e, chat.id);
+                    }, 500);
+                };
+                
+                const endPress = function() {
+                    clearTimeout(pressTimer);
+                };
+                
+                chatItem.addEventListener('touchstart', startPress);
+                chatItem.addEventListener('touchend', endPress);
+                chatItem.addEventListener('touchmove', endPress);
+                
+                chatItem.addEventListener('mousedown', startPress);
+                chatItem.addEventListener('mouseup', endPress);
+                chatItem.addEventListener('mouseleave', endPress);
+                
+                chatList.appendChild(chatItem);
+            });
+        }
+
+        function showContextMenu(event, chatId) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            isContextMenuOpen = true;
+            contextMenuChatId = chatId;
+            const contextMenu = document.getElementById('contextMenu');
+            
+            // Position context menu at the cursor position
+            const x = event.clientX || (event.touches && event.touches[0].clientX) || 100;
+            const y = event.clientY || (event.touches && event.touches[0].clientY) || 100;
+            
+            contextMenu.style.left = (x - 10) + 'px';
+            contextMenu.style.top = (y - 10) + 'px';
+            contextMenu.classList.add('active');
+            
+            // Close context menu when clicking elsewhere
+            setTimeout(() => {
+                const closeHandler = function(e) {
+                    if (!contextMenu.contains(e.target)) {
+                        closeContextMenu();
+                    }
+                };
+                document.addEventListener('click', closeHandler);
+                document.addEventListener('touchstart', closeHandler);
+            }, 100);
+        }
+
+        function closeContextMenu() {
+            const contextMenu = document.getElementById('contextMenu');
+            contextMenu.classList.remove('active');
+            contextMenuChatId = null;
+            isContextMenuOpen = false;
+        }
+
+        // Context Menu Handlers
+        function handlePinChat() {
+            if (!contextMenuChatId) return;
+            
+            const chat = chats.find(c => c.id === contextMenuChatId);
+            if (chat) {
+                chat.pinned = !chat.pinned;
+                saveChats();
+                renderChatList();
+            }
+            closeContextMenu();
+        }
+
+        function handleRenameChat() {
+            if (!contextMenuChatId) return;
+            
+            const chat = chats.find(c => c.id === contextMenuChatId);
+            if (chat) {
+                const newName = prompt('Enter new chat name:', chat.name);
+                if (newName && newName.trim() !== '') {
+                    chat.name = newName.trim();
+                    saveChats();
+                    renderChatList();
+                }
+            }
+            closeContextMenu();
+        }
+
+        function handleDeleteChat() {
+            if (!contextMenuChatId) return;
+            
+            const chat = chats.find(c => c.id === contextMenuChatId);
+            if (chat) {
+                if (confirm(`Are you sure you want to delete "${chat.name}"? This will remove all ${chat.calculations ? chat.calculations.length : 0} calculations in this chat.`)) {
+                    chats = chats.filter(c => c.id !== contextMenuChatId);
+                    if (currentChatId === contextMenuChatId) {
+                        currentChatId = chats.length > 0 ? chats[0].id : null;
+                        if (!currentChatId && chats.length > 0) {
+                            currentChatId = chats[0].id;
+                        } else if (!currentChatId) {
+                            startNewChat();
+                        }
+                    }
+                    saveChats();
+                    renderChatList();
+                }
+            }
+            closeContextMenu();
+        }
+
+        function switchToChat(chatId) {
+            currentChatId = chatId;
+            const chat = chats.find(c => c.id === chatId);
+            if (chat) {
+                chat.lastActive = new Date();
+                saveChats();
+            }
+            clearDisplay();
+            renderChatList();
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            // Check if search input is focused
+            const searchInput = document.getElementById('searchInput');
+            if (document.activeElement === searchInput) {
+                // Let the browser handle normal backspace behavior in search (one character at a time)
+                return;
+            }
+            
+            // Prevent default for calculator keys when not in search
+            if ('0123456789.+-*/%=EscapeBackspace%'.includes(key)) {
+                event.preventDefault();
+            }
+            
+            if (key >= '0' && key <= '9') {
+                appendNumber(key);
+            } else if (key === '.') {
+                appendDecimal();
+            } else if (key === '+') {
+                appendOperator('+');
+            } else if (key === '-') {
+                appendOperator('-');
+            } else if (key === '*') {
+                appendOperator('*');
+            } else if (key === '/') {
+                appendOperator('/');
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape' || key === 'Delete') {
+                clearDisplay();
+            } else if (key === '%') {
+                calculatePercentage();
+            } else if (key === 'Backspace') {
+                smartBackspace();
+            }
+        });
+
+        // Button click animations
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function(event) {
+                // Add ripple effect
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = event.clientX - rect.left - size / 2;
+                const y = event.clientY - rect.top - size / 2;
+                
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                ripple.classList.add('ripple');
+                
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+    </script>
+</body>
+</html>
